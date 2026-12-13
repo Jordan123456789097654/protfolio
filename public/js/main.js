@@ -449,33 +449,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
         projects.forEach(p => {
             const card = document.createElement('div');
-            card.className = 'project-card';
-            card.style.cssText = 'background:rgb(var(--surface));border:1px solid rgb(var(--line));border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;';
+            card.className = 'project-card tilt-card reveal';
+            card.style.cssText = 'background:linear-gradient(145deg, rgba(15,23,42,0.85), rgba(10,18,32,0.95));border:1px solid rgba(111,155,209,0.25);border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 12px 32px rgba(0,0,0,0.4);position:relative;overflow:hidden;';
 
             const tags = Array.isArray(p.tags) ? p.tags : (p.tags ? String(p.tags).split(',').map(t => t.trim()).filter(Boolean) : []);
             const statusBadge = p.is_current
-                ? `<span style="background:rgb(var(--status-success-bg));border:1px solid rgb(var(--status-success-line));color:rgb(var(--status-success-fg));padding:2px 8px;border-radius:var(--radius-sm);font-size:11px;font-weight:500;">Active</span>`
+                ? `<span style="background:rgba(46,213,115,0.14);border:1px solid rgba(46,213,115,0.4);color:#2ed573;padding:3px 10px;border-radius:99px;font-size:0.72rem;font-weight:700;">● Active</span>`
                 : '';
             const dateRange = [p.start_date, p.is_current ? 'Present' : p.end_date].filter(Boolean).join(' – ');
-            const tagsHtml = tags.map(t => `<span style="background:rgb(var(--muted));border:1px solid rgb(var(--line));color:rgb(var(--soft));padding:2px 8px;border-radius:var(--radius-sm);font-size:11px;font-weight:500;">${escapeHTML(t)}</span>`).join('');
+            const tagsHtml = tags.map(t => `<span style="background:rgba(111,155,209,0.15);border:1px solid rgba(111,155,209,0.3);color:var(--accent-secondary);padding:3px 10px;border-radius:99px;font-size:0.75rem;font-weight:600;">${escapeHTML(t)}</span>`).join('');
             const primaryUrl = p.link_url || p.live_url || p.github_url || '';
 
             card.innerHTML = `
                 <div>
-                    ${p.image_url ? `<div style="width:100%;height:168px;border-radius:var(--radius-md);overflow:hidden;margin-bottom:14px;border:1px solid rgb(var(--line));"><img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title)}" style="width:100%;height:100%;object-fit:cover;"></div>` : ''}
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                    ${p.image_url ? `<div style="width:100%;height:168px;border-radius:12px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(255,255,255,0.1);"><img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title)}" style="width:100%;height:100%;object-fit:cover;"></div>` : ''}
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
                         ${statusBadge}
-                        ${dateRange ? `<span style="font-size:12px;color:rgb(var(--soft));font-weight:500;">${escapeHTML(dateRange)}</span>` : ''}
+                        ${dateRange ? `<span style="font-size:0.75rem;color:var(--text-secondary);font-weight:600;">${escapeHTML(dateRange)}</span>` : ''}
                         ${tagsHtml}
                     </div>
-                    <h3 style="font-size:16px;font-weight:600;color:rgb(var(--ink));margin:0 0 4px 0;">${escapeHTML(p.title)}</h3>
-                    <p style="font-size:14px;line-height:1.6;color:rgb(var(--soft));margin:0;max-width:65ch;">${escapeHTML(p.description || '')}</p>
+                    <h3 style="font-family:var(--font-heading);font-size:1.22rem;color:#fff;margin:0 0 8px 0;">${escapeHTML(p.title)}</h3>
+                    <p style="font-size:0.9rem;line-height:1.58;color:var(--text-secondary);margin:0;">${escapeHTML(p.description || '')}</p>
                 </div>
 
                 ${(primaryUrl || p.github_url) ? `
-                <div style="display:flex;align-items:center;justify-content:flex-end;padding-top:12px;border-top:1px solid rgb(var(--line));gap:8px;">
-                    ${p.github_url && p.github_url !== primaryUrl ? `<a href="${escapeHTML(p.github_url)}" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-secondary">Code</a>` : ''}
-                    ${primaryUrl ? `<a href="${escapeHTML(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-primary">View project</a>` : ''}
+                <div style="display:flex;align-items:center;justify-content:flex-end;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);gap:8px;">
+                    ${p.github_url && p.github_url !== primaryUrl ? `<a href="${escapeHTML(p.github_url)}" target="_blank" rel="noopener noreferrer" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:7px 13px;border-radius:8px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;"><i data-lucide="github"></i> Code ↗</a>` : ''}
+                    ${primaryUrl ? `<a href="${escapeHTML(primaryUrl)}" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg, var(--accent), var(--accent-secondary));color:#0a1220;padding:7px 15px;border-radius:8px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;">View Project ↗</a>` : ''}
                 </div>` : ''}
             `;
             grid.appendChild(card);
@@ -779,20 +779,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const gpaPoints = grade.gpa || grade.gpa_points;
             const reportUrl = grade.report_card_url || grade.attachment_url;
             const card = document.createElement('div');
-            card.className = 'grade-card';
-            card.style.cssText = 'background:rgb(var(--surface));border:1px solid rgb(var(--line));border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;';
+            card.className = 'grade-card tilt-card reveal';
+            card.style.cssText = 'background:linear-gradient(145deg, rgba(15,23,42,0.8), rgba(10,18,32,0.9));border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,0.3);';
             card.innerHTML = `
                 <div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
-                        <span style="font-size:12px;color:rgb(var(--soft));">${escapeHTML(grade.school_year || '')}${grade.term ? ' · ' + escapeHTML(grade.term) : ''}</span>
-                        <span style="background:rgb(var(--muted));border:1px solid rgb(var(--line));color:rgb(var(--ink));padding:2px 8px;border-radius:var(--radius-sm);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;">${escapeHTML(gradeText)}${gpaPoints ? ` (${escapeHTML(gpaPoints)})` : ''}</span>
+                        <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">${escapeHTML(grade.school_year || '')} ${grade.term ? '• ' + escapeHTML(grade.term) : ''}</span>
+                        <span style="background:rgba(46,213,115,0.15);border:1px solid #2ed573;color:#2ed573;padding:2px 10px;border-radius:99px;font-weight:700;font-size:0.85rem;">${escapeHTML(gradeText)}${gpaPoints ? ` (${escapeHTML(gpaPoints)} GPA)` : ''}</span>
                     </div>
-                    <h4 style="font-size:15px;font-weight:600;margin:0;color:rgb(var(--ink));">${escapeHTML(grade.subject)}</h4>
+                    <h4 style="font-family:var(--font-heading);font-size:1.1rem;margin:0;color:#fff;">${escapeHTML(grade.subject)}</h4>
                 </div>
                 ${reportUrl ? `
-                    <div style="margin-top:auto;padding-top:10px;border-top:1px solid rgb(var(--line));">
-                        <a href="${escapeHTML(reportUrl)}" target="_blank" rel="noopener noreferrer" style="color:rgb(var(--accent));font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:500;">
-                            <i data-lucide="file-text" style="width:14px;height:14px;"></i> View report card
+                    <div style="margin-top:auto;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.1);">
+                        <a href="${escapeHTML(reportUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:0.82rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;">
+                            <i data-lucide="file-text"></i> View Attached Report Card ↗
                         </a>
                     </div>
                 ` : ''}
@@ -1284,8 +1284,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.title = rawName ? `${rawName} — Portfolio` : 'Portfolio';
         
         nameEl.textContent = rawName;
-        const navBrandEl = document.getElementById('nav-brand-name');
-        if (navBrandEl) navBrandEl.textContent = rawName;
 
         document.getElementById('hero-title').textContent = config.title || '';
         document.getElementById('hero-tagline').textContent = config.tagline || '';
@@ -1894,24 +1892,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Text Scramble Disabled for Clean Typography ───────────────
     function initTextScramble() {}
 
-    // ── Light / Dark / System Theme Switcher ──────────────────────
+    // ── Palette Mood Theme Switcher ───────────────────────────────
     function initThemeSwitcher() {
         const themeBtn = document.getElementById('theme-toggle');
-        const modes = ['system', 'light', 'dark'];
+        const themes = ['default', 'crimson', 'emerald', 'royal'];
+        const themeLabels = { default: 'Varsity Gold', crimson: 'Crimson', emerald: 'Forest', royal: 'Royal Blue' };
+        let currentThemeIndex = 0;
+
+        const savedTheme = localStorage.getItem('portfolio_theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            currentThemeIndex = themes.indexOf(savedTheme);
+            if (currentThemeIndex === -1) currentThemeIndex = 0;
+        }
 
         if (themeBtn) {
             themeBtn.addEventListener('click', () => {
-                const current = localStorage.getItem('theme') || 'system';
-                const next = modes[(modes.indexOf(current) + 1) % modes.length];
-                if (next === 'system') {
-                    localStorage.removeItem('theme');
+                currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+                const nextTheme = themes[currentThemeIndex];
+                if (nextTheme === 'default') {
                     document.documentElement.removeAttribute('data-theme');
                 } else {
-                    localStorage.setItem('theme', next);
-                    document.documentElement.setAttribute('data-theme', next);
+                    document.documentElement.setAttribute('data-theme', nextTheme);
                 }
-                themeBtn.setAttribute('aria-label', `Theme: ${next}`);
-                showToast(`Theme set to ${next}`);
+                localStorage.setItem('portfolio_theme', nextTheme);
+                showToast(`Switched theme to: ${themeLabels[nextTheme] || nextTheme}`);
             });
         }
     }
@@ -3232,9 +3237,10 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Contact & Collaborate', group: 'Navigate', action: () => scrollToSection('#contact') },
             { label: 'Digital Business Card (/card)', group: 'Share', action: () => { window.location.href = '/card'; } },
             { label: 'Save Contact (.vcf)', group: 'Share', action: () => { window.location.href = '/api/vcard'; } },
-            { label: 'Theme: Light', group: 'Theme', action: () => { localStorage.setItem('theme', 'light'); document.documentElement.setAttribute('data-theme', 'light'); } },
-            { label: 'Theme: Dark', group: 'Theme', action: () => { localStorage.setItem('theme', 'dark'); document.documentElement.setAttribute('data-theme', 'dark'); } },
-            { label: 'Theme: System', group: 'Theme', action: () => { localStorage.removeItem('theme'); document.documentElement.removeAttribute('data-theme'); } },
+            { label: 'Switch Theme: Varsity Gold', group: 'Theme', action: () => document.documentElement.removeAttribute('data-theme') },
+            { label: 'Switch Theme: Crimson', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'crimson') },
+            { label: 'Switch Theme: Emerald', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'emerald') },
+            { label: 'Switch Theme: Royal Blue', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'royal') },
             { label: 'Toggle Sound FX', group: 'Action', action: () => document.getElementById('sound-toggle')?.click() },
             { label: 'Print / Save Portfolio PDF', group: 'Action', action: () => window.print() },
             { label: 'Open Admin Panel', group: 'Action', action: () => { window.location.href = '/admin/'; } }

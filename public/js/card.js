@@ -1,23 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const cardUrl = `${window.location.origin}/card`;
 
-    // Theme cycle: system -> light -> dark -> system
-    const themeBtn = document.getElementById('card-theme-toggle');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-            const current = localStorage.getItem('theme') || 'system';
-            const next = current === 'system' ? 'light' : (current === 'light' ? 'dark' : 'system');
-            if (next === 'system') {
-                localStorage.removeItem('theme');
-                document.documentElement.removeAttribute('data-theme');
-            } else {
-                localStorage.setItem('theme', next);
-                document.documentElement.setAttribute('data-theme', next);
-            }
-            themeBtn.setAttribute('aria-label', `Theme: ${next}`);
-        });
-    }
-
     try {
         const [configRes, socialRes] = await Promise.all([
             fetch('/api/config'),
@@ -126,8 +109,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 await navigator.clipboard.writeText(cardUrl);
                 if (shareLabel) {
-                    shareLabel.textContent = 'Copied';
-                    setTimeout(() => { shareLabel.textContent = 'Share card'; }, 1800);
+                    shareLabel.textContent = 'Copied!';
+                    setTimeout(() => { shareLabel.textContent = 'Share Card'; }, 1800);
                 }
             } catch (_) {
                 window.prompt('Copy this card link:', cardUrl);
