@@ -1285,6 +1285,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.title = rawName ? `${rawName} — Portfolio` : 'Portfolio';
         
         nameEl.textContent = rawName;
+        const navBrandEl = document.getElementById('nav-brand-name');
+        if (navBrandEl) navBrandEl.textContent = rawName;
 
         document.getElementById('hero-title').textContent = config.title || '';
         document.getElementById('hero-tagline').textContent = config.tagline || '';
