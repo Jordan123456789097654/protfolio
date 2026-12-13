@@ -9,10 +9,10 @@ CREATE TABLE IF NOT EXISTS site_config (
   tagline TEXT DEFAULT 'Building things that matter.',
   about_bio TEXT DEFAULT 'Tell your story here...',
   about_photo_url TEXT DEFAULT '',
-  admin_password VARCHAR(255) DEFAULT 'SERVICE'
+  admin_password VARCHAR(255) DEFAULT 'scrypt$970e7a7ed26f3eda934391c59e920809$0e6cba37177e69d0bee2105f36939898697a4129c5692e5235d5d6dad58ccd49445f8d4ad6de90eee06331fcc3118ac27c2500382711843ca3a1de5e16705dd7'
 );
 
-ALTER TABLE site_config ADD COLUMN IF NOT EXISTS admin_password VARCHAR(255) DEFAULT 'SERVICE';
+ALTER TABLE site_config ADD COLUMN IF NOT EXISTS admin_password VARCHAR(255) DEFAULT 'scrypt$970e7a7ed26f3eda934391c59e920809$0e6cba37177e69d0bee2105f36939898697a4129c5692e5235d5d6dad58ccd49445f8d4ad6de90eee06331fcc3118ac27c2500382711843ca3a1de5e16705dd7';
 ALTER TABLE site_config ADD COLUMN IF NOT EXISTS stat_years_involved INTEGER DEFAULT 0;
 ALTER TABLE site_config ADD COLUMN IF NOT EXISTS stat_hours_volunteered INTEGER DEFAULT 0;
 ALTER TABLE site_config ADD COLUMN IF NOT EXISTS stat_clubs_joined INTEGER DEFAULT 0;
@@ -68,7 +68,7 @@ ALTER TABLE site_config ADD COLUMN IF NOT EXISTS seasonal_theme VARCHAR(50) DEFA
 INSERT INTO site_config (name, title, tagline, about_bio, about_photo_url, admin_password)
 SELECT 'Jordan', 'Developer & Creator', 'Building things that matter.',
        'I''m a passionate developer who loves creating beautiful, functional experiences. Edit this section from the admin panel to tell your story.',
-       '', 'SERVICE'
+       '', 'scrypt$970e7a7ed26f3eda934391c59e920809$0e6cba37177e69d0bee2105f36939898697a4129c5692e5235d5d6dad58ccd49445f8d4ad6de90eee06331fcc3118ac27c2500382711843ca3a1de5e16705dd7'
 WHERE NOT EXISTS (SELECT 1 FROM site_config);
 
 -- Analytics & Event Tracking
