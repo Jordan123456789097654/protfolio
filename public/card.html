@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Business Card</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a1220;
+            --bg-secondary: #101a2e;
+            --text-primary: #f3efe4;
+            --text-secondary: #a4aec2;
+            --accent: #d8a53e;
+            --accent-secondary: #6f9bd1;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 15%, rgba(216, 165, 62, 0.14), transparent 45%),
+                        radial-gradient(circle at 85% 85%, rgba(111, 155, 209, 0.14), transparent 45%),
+                        var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .card-shell {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(155deg, rgba(16, 26, 46, 0.92), rgba(10, 18, 32, 0.98));
+            border: 1px solid rgba(216, 165, 62, 0.3);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 35px rgba(216, 165, 62, 0.1);
+            backdrop-filter: blur(18px);
+        }
+
+        .card-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
+        .avatar-wrap {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            box-shadow: 0 10px 28px rgba(216, 165, 62, 0.28);
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background: var(--bg-secondary);
+        }
+
+        .avatar-fallback {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .card-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .class-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-secondary);
+            background: rgba(111, 155, 209, 0.14);
+            border: 1px solid rgba(111, 155, 209, 0.3);
+            padding: 4px 12px;
+            border-radius: 99px;
+        }
+
+        .card-bio {
+            margin-top: 4px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        .primary-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent), #e8be63);
+            color: #0a1220;
+            box-shadow: 0 8px 20px rgba(216, 165, 62, 0.28);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #fff;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            background: rgba(216, 165, 62, 0.1);
+        }
+
+        .btn svg { width: 16px; height: 16px; }
+
+        .social-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .social-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .social-item:hover {
+            border-color: var(--accent);
+            background: rgba(216, 165, 62, 0.08);
+        }
+
+        .social-item-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .social-item svg { width: 16px; height: 16px; color: var(--accent); }
+
+        .qr-panel {
+            margin-top: 22px;
+            padding: 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .qr-box {
+            background: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            display: inline-flex;
+        }
+
+        .qr-caption {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .card-footer {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: center;
+        }
+
+        .portfolio-link {
+            color: var(--accent-secondary);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .portfolio-link:hover { color: var(--accent); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <main class="card-shell">
+        <section class="card-top">
+            <div class="avatar-wrap">
+                <img id="card-avatar" class="avatar-img hidden" src="" alt="Profile Photo">
+                <div id="card-avatar-fallback" class="avatar-fallback">J</div>
+            </div>
+            <h1 id="card-name" class="card-name">Loading...</h1>
+            <p id="card-title" class="card-title"></p>
+            <span id="card-class-pill" class="class-pill hidden">
+                <i data-lucide="graduation-cap" style="width:14px;height:14px;"></i>
+                <span id="card-class-text"></span>
+            </span>
+            <p id="card-bio" class="card-bio"></p>
+        </section>
+
+        <div class="primary-actions">
+            <a id="save-vcf-btn" href="/api/vcard" class="btn btn-gold" download>
+                <i data-lucide="user-plus"></i> Save Contact
+            </a>
+            <button id="share-card-btn" type="button" class="btn btn-outline">
+                <i data-lucide="share-2"></i> <span id="share-btn-label">Share Card</span>
+            </button>
+        </div>
+
+        <div id="card-socials" class="social-list"></div>
+
+        <section class="qr-panel">
+            <div id="card-qrcode" class="qr-box"></div>
+            <p class="qr-caption">Scan to open this card &amp; save contact (.vcf)</p>
+        </section>
+
+        <footer class="card-footer">
+            <a href="/" class="portfolio-link">
+                View Full Portfolio <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+            </a>
+        </footer>
+    </main>
+
+    <script src="/js/card.js"></script>
+</body>
+</html>

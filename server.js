@@ -140,6 +140,11 @@ app.use('/admin', (req, res, next) => {
   next();
 }, require('./routes/admin'));
 
+// Digital Business Card route
+app.get('/card', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'card.html'));
+});
+
 // Admin HTML navigation fallback for any /admin/* browser requests
 app.get(['/admin', '/admin/*'], (req, res, next) => {
   if (req.headers.accept && req.headers.accept.includes('text/html')) {

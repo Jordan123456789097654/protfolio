@@ -3740,6 +3740,189 @@ section:has(.reveal.active) .hollow-bg-text {
     }
 }
 
+/* ── Interactive Year-by-Year Timeline ──────────────────────────── */
+.journey-section {
+    position: relative;
+}
+
+.journey-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.journey-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.journey-filter-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-secondary);
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+}
+
+.journey-filter-pill:hover {
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.journey-filter-pill.active {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.journey-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: relative;
+    padding-left: 22px;
+    border-left: 2px solid rgba(var(--accent-rgb), 0.28);
+}
+
+.journey-year-group {
+    position: relative;
+}
+
+.journey-year-marker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.journey-year-marker::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.journey-year-badge {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(var(--accent-rgb), 0.14);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    padding: 4px 14px;
+    border-radius: 10px;
+}
+
+.journey-year-count {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.journey-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.journey-card {
+    background: linear-gradient(145deg, rgba(16, 26, 46, 0.88), rgba(10, 18, 32, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.journey-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.journey-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.journey-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 99px;
+}
+
+.journey-badge-club { background: rgba(111, 155, 209, 0.16); color: #8cb7ec; border: 1px solid rgba(111, 155, 209, 0.35); }
+.journey-badge-project { background: rgba(46, 213, 115, 0.14); color: #2ed573; border: 1px solid rgba(46, 213, 115, 0.35); }
+.journey-badge-award { background: rgba(216, 165, 62, 0.16); color: #f0c365; border: 1px solid rgba(216, 165, 62, 0.4); }
+.journey-badge-cert { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+.journey-date {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.journey-card-title {
+    font-family: var(--font-heading);
+    font-size: 1.06rem;
+    color: #fff;
+    margin: 0;
+}
+
+.journey-card-sub {
+    font-size: 0.84rem;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.journey-card-desc {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.journey-card-link {
+    margin-top: auto;
+    padding-top: 6px;
+    color: var(--accent-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.journey-card-link:hover {
+    color: var(--accent);
+}
+
+.journey-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 14px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
 
 
 

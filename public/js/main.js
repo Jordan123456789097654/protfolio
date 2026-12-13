@@ -357,6 +357,12 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSocial(social || []);
             renderAchievements(achievements || []);
             renderCertifications(certifications || []);
+            renderUnifiedTimeline({
+                projects: projectsData || [],
+                experience: experience || [],
+                achievements: achievements || [],
+                certifications: certifications || []
+            });
             renderGrades(gradesData || null);
             renderGallery(gallery || []);
             renderSkills(skills || []);
@@ -3241,6 +3247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const items = [
             { label: 'About Me', group: 'Navigate', action: () => scrollToSection('#about') },
+            { label: 'Year-by-Year Timeline', group: 'Navigate', action: () => scrollToSection('#journey') },
             { label: 'Featured Projects', group: 'Navigate', action: () => scrollToSection('#projects') },
             { label: 'Clubs & Activities', group: 'Navigate', action: () => scrollToSection('#experience') },
             { label: 'Certifications & Badges', group: 'Navigate', action: () => scrollToSection('#certifications') },
@@ -3250,6 +3257,8 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Recommendations & Endorsements', group: 'Navigate', action: () => scrollToSection('#recommendations') },
             { label: 'FAQ', group: 'Navigate', action: () => scrollToSection('#faq') },
             { label: 'Contact & Collaborate', group: 'Navigate', action: () => scrollToSection('#contact') },
+            { label: 'Digital Business Card (/card)', group: 'Share', action: () => { window.location.href = '/card'; } },
+            { label: 'Save Contact (.vcf)', group: 'Share', action: () => { window.location.href = '/api/vcard'; } },
             { label: 'Switch Theme: Varsity Gold', group: 'Theme', action: () => document.documentElement.removeAttribute('data-theme') },
             { label: 'Switch Theme: Crimson', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'crimson') },
             { label: 'Switch Theme: Emerald', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'emerald') },
@@ -3353,6 +3362,185 @@ document.addEventListener('DOMContentLoaded', () => {
                 close();
             }
         });
+    }
+
+    function renderUnifiedTimeline({ projects, experience, achievements, certifications }) {
+        const container = document.getElementById('journey-timeline');
+        const typeFiltersEl = document.getElementById('journey-type-filters');
+        const yearFiltersEl = document.getElementById('journey-year-filters');
+        const sectionEl = document.getElementById('journey');
+        if (!container || !typeFiltersEl || !yearFiltersEl || !sectionEl) return;
+
+        function extractYear(...candidates) {
+            for (const c of candidates) {
+                if (!c) continue;
+                const match = String(c).match(/\b(20\d{2}|19\d{2})\b/);
+                if (match) return parseInt(match[1], 10);
+            }
+            return new Date().getFullYear();
+        }
+
+        const unified = [];
+
+        (experience || []).filter(e => e.is_published !== false).forEach(e => {
+            const year = e.is_current ? new Date().getFullYear() : extractYear(e.end_date, e.start_date);
+            const dateLabel = [e.start_date, e.is_current ? 'Present' : e.end_date].filter(Boolean).join(' – ') || String(year);
+            unified.push({
+                year,
+                isCurrent: !!e.is_current,
+                type: 'club',
+                typeLabel: 'Club / Activity',
+                title: e.job_title,
+                subtitle: e.company || '',
+                description: e.description || '',
+                dateLabel,
+                url: ''
+            });
+        });
+
+        (projects || []).filter(p => p.is_published !== false).forEach(p => {
+            const year = p.is_current ? new Date().getFullYear() : extractYear(p.end_date, p.start_date, p.created_at);
+            const dateLabel = [p.start_date, p.is_current ? 'Present' : p.end_date].filter(Boolean).join(' – ') || String(year);
+            unified.push({
+                year,
+                isCurrent: !!p.is_current,
+                type: 'project',
+                typeLabel: 'Project',
+                title: p.title,
+                subtitle: p.is_current ? 'Active Build' : 'Engineering Project',
+                description: p.description || '',
+                dateLabel,
+                url: p.link_url || p.live_url || p.github_url || ''
+            });
+        });
+
+        (achievements || []).filter(a => a.is_published !== false).forEach(a => {
+            const year = extractYear(a.date_earned, a.created_at);
+            unified.push({
+                year,
+                isCurrent: false,
+                type: 'award',
+                typeLabel: 'Award',
+                title: a.title,
+                subtitle: a.issuer || '',
+                description: a.description || '',
+                dateLabel: a.date_earned || String(year),
+                url: ''
+            });
+        });
+
+        (certifications || []).filter(c => c.is_published !== false).forEach(c => {
+            const year = extractYear(c.issue_date, c.created_at);
+            unified.push({
+                year,
+                isCurrent: false,
+                type: 'cert',
+                typeLabel: 'Certification',
+                title: c.title,
+                subtitle: c.issuer || '',
+                description: c.description || '',
+                dateLabel: c.issue_date || String(year),
+                url: c.credential_url || ''
+            });
+        });
+
+        if (unified.length === 0) {
+            sectionEl.style.display = 'none';
+            return;
+        }
+        sectionEl.style.display = '';
+
+        unified.sort((a, b) => (b.year - a.year) || (Number(b.isCurrent) - Number(a.isCurrent)));
+
+        const years = Array.from(new Set(unified.map(i => i.year))).sort((a, b) => b - a);
+        const typeOptions = [
+            { id: 'all', label: 'All' },
+            { id: 'club', label: 'Clubs' },
+            { id: 'project', label: 'Projects' },
+            { id: 'award', label: 'Awards' },
+            { id: 'cert', label: 'Certifications' }
+        ];
+
+        let selectedType = 'all';
+        let selectedYear = 'all';
+
+        function renderFilters() {
+            typeFiltersEl.innerHTML = typeOptions.map(opt => `
+                <button type="button" class="journey-filter-pill ${selectedType === opt.id ? 'active' : ''}" data-type="${opt.id}">
+                    ${escapeHTML(opt.label)}
+                </button>
+            `).join('');
+
+            yearFiltersEl.innerHTML = [
+                `<button type="button" class="journey-filter-pill ${selectedYear === 'all' ? 'active' : ''}" data-year="all">All Years</button>`,
+                ...years.map(y => `
+                    <button type="button" class="journey-filter-pill ${String(selectedYear) === String(y) ? 'active' : ''}" data-year="${y}">
+                        ${y}
+                    </button>
+                `)
+            ].join('');
+
+            typeFiltersEl.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedType = btn.dataset.type;
+                    renderFilters();
+                    renderItems();
+                });
+            });
+
+            yearFiltersEl.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedYear = btn.dataset.year;
+                    renderFilters();
+                    renderItems();
+                });
+            });
+        }
+
+        function renderItems() {
+            const visible = unified.filter(item => {
+                const matchType = selectedType === 'all' || item.type === selectedType;
+                const matchYear = selectedYear === 'all' || String(item.year) === String(selectedYear);
+                return matchType && matchYear;
+            });
+
+            if (visible.length === 0) {
+                container.innerHTML = '<div class="journey-empty">No milestones match the selected filters.</div>';
+                return;
+            }
+
+            const grouped = new Map();
+            visible.forEach(item => {
+                if (!grouped.has(item.year)) grouped.set(item.year, []);
+                grouped.get(item.year).push(item);
+            });
+
+            container.innerHTML = Array.from(grouped.entries()).map(([year, items]) => `
+                <div class="journey-year-group">
+                    <div class="journey-year-marker">
+                        <span class="journey-year-badge">${year}</span>
+                        <span class="journey-year-count">${items.length} milestone${items.length === 1 ? '' : 's'}</span>
+                    </div>
+                    <div class="journey-items">
+                        ${items.map(item => `
+                            <article class="journey-card journey-type-${item.type}">
+                                <div class="journey-card-top">
+                                    <span class="journey-badge journey-badge-${item.type}">${escapeHTML(item.typeLabel)}</span>
+                                    <span class="journey-date">${escapeHTML(item.dateLabel)}</span>
+                                </div>
+                                <h3 class="journey-card-title">${escapeHTML(item.title)}</h3>
+                                ${item.subtitle ? `<div class="journey-card-sub">${escapeHTML(item.subtitle)}</div>` : ''}
+                                ${item.description ? `<p class="journey-card-desc">${escapeHTML(item.description)}</p>` : ''}
+                                ${item.url ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" class="journey-card-link">Open Link ↗</a>` : ''}
+                            </article>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        renderFilters();
+        renderItems();
     }
 });
 

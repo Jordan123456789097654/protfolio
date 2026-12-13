@@ -1097,6 +1097,56 @@ router.all('/meetings/cancel/:token', async (req, res) => {
 
 
 // ── Server-Sent Events (SSE) Live Sync Endpoint ────────────────
+// ── GET vCard (.vcf) for Digital Business Card ───────────────────
+function escapeVCard(val) {
+  return String(val || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+router.get('/vcard', async (req, res) => {
+  try {
+    const { rows: configRows } = await safeQuery(req.app.locals.pool, 'SELECT * FROM site_config LIMIT 1');
+    const config = configRows[0] || {};
+    const { rows: socials } = await safeQuery(
+      req.app.locals.pool,
+      'SELECT platform, url FROM social_links WHERE is_published = true ORDER BY sort_order ASC'
+    );
+
+    const fullName = (config.name || 'Jordan Daniels').trim();
+    const parts = fullName.split(/\s+/);
+    const firstName = parts[0] || fullName;
+    const lastName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+    const baseUrl = getBaseUrl(req);
+    const cardUrl = `${baseUrl}/card`;
+
+    const lines = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${escapeVCard(fullName)}`,
+      `N:${escapeVCard(lastName)};${escapeVCard(firstName)};;;`,
+      config.title ? `TITLE:${escapeVCard(config.title)}` : null,
+      config.class_year ? `ORG:Class of ${escapeVCard(config.class_year)}` : null,
+      config.notification_email ? `EMAIL;TYPE=INTERNET:${escapeVCard(config.notification_email)}` : null,
+      `URL:${baseUrl}`,
+      `URL;TYPE=Card:${cardUrl}`,
+      ...(socials || []).slice(0, 5).map(s => s.url ? `URL;TYPE=${escapeVCard(s.platform)}:${s.url}` : null),
+      config.tagline ? `NOTE:${escapeVCard(config.tagline)}` : null,
+      'END:VCARD'
+    ].filter(Boolean);
+
+    const filenameSlug = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contact';
+    res.setHeader('Content-Type', 'text/vcard; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filenameSlug}.vcf"`);
+    res.send(lines.join('\r\n') + '\r\n');
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Server-Sent Events (SSE) for Live Real-Time Updates ───────────
 const sseClients = new Set();
 
 router.get('/live-updates', (req, res) => {
