@@ -4,6 +4,7 @@ const session = require('express-session');
 const path = require('path');
 const { createPool, ensureSchema, getBaseUrl, getDatabaseUrl } = require('./lib/db');
 const { ensureUploadsDir, getMediaBuffer } = require('./lib/mediaStorage');
+const { createLocalPoolShim } = require('./lib/dbAdapter');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -93,13 +94,13 @@ app.use(session({
   }
 }));
 
-// Make pool available to route handlers
-app.locals.pool = pool;
+// Make pool available to route handlers (fall back to local JSON shim when DATABASE_URL is unset)
+app.locals.pool = pool || createLocalPoolShim();
 
 // Health check endpoint for Railway
 app.get('/api/health', async (req, res) => {
   let dbStatus = 'disconnected';
-  if (req.app.locals.pool) {
+  if (req.app.locals.pool && !req.app.locals.pool.isLocalFallback) {
     try {
       await req.app.locals.pool.query('SELECT 1');
       dbStatus = 'connected';

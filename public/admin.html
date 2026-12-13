@@ -18,7 +18,7 @@
         <div class="login-card">
             <h2>Admin Login</h2>
             <form id="login-form">
-                <input type="password" id="password" placeholder="Password" required>
+                <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
                 <div id="login-error" class="error-msg"></div>
                 <button type="submit" class="btn-primary">Login</button>
             </form>
@@ -1081,15 +1081,15 @@
                         <form id="password-form">
                             <div class="form-group">
                                 <label for="current-password">Current Password</label>
-                                <input type="password" id="current-password" name="currentPassword" required>
+                                <input type="password" id="current-password" name="currentPassword" autocomplete="current-password" required>
                             </div>
                             <div class="form-group">
                                 <label for="new-password">New Password</label>
-                                <input type="password" id="new-password" name="newPassword" minlength="6" required>
+                                <input type="password" id="new-password" name="newPassword" minlength="6" autocomplete="new-password" required>
                             </div>
                             <div class="form-group">
                                 <label for="confirm-password">Confirm New Password</label>
-                                <input type="password" id="confirm-password" required>
+                                <input type="password" id="confirm-password" autocomplete="new-password" required>
                             </div>
                             <button type="submit" class="btn-primary">Update Password</button>
                         </form>
@@ -1105,11 +1105,11 @@
                             </div>
                             <div class="form-group">
                                 <label for="kyro-key-input">Kyro AI API Key</label>
-                                <input type="password" id="kyro-key-input" name="kyro_api_key" placeholder="kyro_sk_live_...">
+                                <input type="password" id="kyro-key-input" name="kyro_api_key" autocomplete="off" placeholder="kyro_sk_live_...">
                             </div>
                             <div class="form-group">
                                 <label for="resend-key-input">Resend API Key (Email Sender)</label>
-                                <input type="password" id="resend-key-input" name="resend_api_key" placeholder="re_...">
+                                <input type="password" id="resend-key-input" name="resend_api_key" autocomplete="off" placeholder="re_...">
                             </div>
                             <div class="form-group">
                                 <label for="notification-email-input">Notification Email Address</label>
@@ -1123,11 +1123,11 @@
                             </div>
                             <div class="form-group">
                                 <label for="twilio-sid-input">Twilio Account SID</label>
-                                <input type="password" id="twilio-sid-input" name="twilio_account_sid" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                                <input type="password" id="twilio-sid-input" name="twilio_account_sid" autocomplete="off" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
                             </div>
                             <div class="form-group">
                                 <label for="twilio-token-input">Twilio Auth Token</label>
-                                <input type="password" id="twilio-token-input" name="twilio_auth_token" placeholder="your_auth_token">
+                                <input type="password" id="twilio-token-input" name="twilio_auth_token" autocomplete="off" placeholder="your_auth_token">
                             </div>
                             <div class="form-group">
                                 <label for="twilio-phone-input">Twilio Phone Number (Sender)</label>
