@@ -3923,6 +3923,28 @@ section:has(.reveal.active) .hollow-bg-text {
     border: 1px dashed rgba(255, 255, 255, 0.12);
 }
 
+/* ── Clean, Grounded Polish (remove AI-slop overlays & wobble) ──── */
+.hollow-bg-text,
+.grain-overlay,
+.scanline-beam,
+.hero-bg-blobs,
+.ambient-glow,
+.photo-glow-ring {
+    display: none !important;
+}
+
+.laser-tag {
+    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+}
+
+.tilt-card:hover,
+.bento-item:hover,
+.cert-card:hover,
+.achievement-card:hover {
+    transform: translateY(-2px);
+}
+
 
 
 

@@ -690,17 +690,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         certifications.forEach((cert) => {
             const card = document.createElement('div');
-            card.className = 'cert-card tilt-card reveal';
-            
-            const badgeContent = cert.badge_image_url
-                ? `<img src="${cert.badge_image_url}" alt="${cert.title} badge">`
+            card.className = 'cert-card reveal';
+            card.dataset.certTitle = cert.title || '';
+            card.dataset.certIssuer = cert.issuer || '';
+            card.dataset.certDate = cert.issue_date || '';
+            card.dataset.certId = cert.credential_id || '';
+            card.dataset.certLink = cert.credential_url || '';
+            card.dataset.certImg = cert.badge_image_url || '';
+
+            const isLegacySupabase = cert.badge_image_url && cert.badge_image_url.includes('supabase.co');
+            const badgeContent = (cert.badge_image_url && !isLegacySupabase)
+                ? `<img src="${escapeHTML(cert.badge_image_url)}" alt="${escapeHTML(cert.title)} badge" onerror="this.style.display='none'">`
                 : `<i data-lucide="award"></i>`;
 
             let expiryBadge = '';
             if (cert.is_expired) {
                 expiryBadge = `<span class="cert-status-badge expired">Expired</span>`;
             } else if (cert.expiration_date) {
-                expiryBadge = `<span class="cert-status-badge active">Expires: ${cert.expiration_date}</span>`;
+                expiryBadge = `<span class="cert-status-badge active">Expires: ${escapeHTML(cert.expiration_date)}</span>`;
             } else {
                 expiryBadge = `<span class="cert-status-badge active">No Expiration</span>`;
             }
@@ -712,19 +719,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <div class="cert-meta">
                         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                            <span class="cert-category-badge">${cert.category || 'Certification'}</span>
+                            <span class="cert-category-badge">${escapeHTML(cert.category || 'Certification')}</span>
                             ${expiryBadge}
                         </div>
-                        <h3 class="cert-title">${cert.title}</h3>
-                        <span class="cert-issuer">${cert.issuer}</span>
+                        <h3 class="cert-title">${escapeHTML(cert.title)}</h3>
+                        <span class="cert-issuer">${escapeHTML(cert.issuer)}</span>
                     </div>
                 </div>
-                ${cert.description ? `<p class="cert-description">${cert.description}</p>` : ''}
+                ${cert.description ? `<p class="cert-description">${escapeHTML(cert.description)}</p>` : ''}
                 <div class="cert-footer">
-                    <span class="cert-date">${cert.issue_date ? `Issued: ${cert.issue_date}` : 'Verified Credential'}</span>
+                    <span class="cert-date">${cert.issue_date ? `Issued: ${escapeHTML(cert.issue_date)}` : 'Verified Credential'}</span>
                     <div style="display:flex;gap:8px;align-items:center;">
-                        ${cert.badge_image_url ? `<a href="${cert.badge_image_url}" target="_blank" rel="noopener noreferrer" class="cert-verify-link" style="background:rgba(0,212,255,0.12);border-color:rgba(0,212,255,0.3);color:var(--accent-secondary);"><i data-lucide="file-text"></i> View Certificate</a>` : ''}
-                        ${cert.credential_url ? `<a href="${cert.credential_url}" target="_blank" rel="noopener noreferrer" class="cert-verify-link">Verify Credential <i data-lucide="external-link"></i></a>` : ''}
+                        <button type="button" class="cert-verify-link cert-open-modal-btn"><i data-lucide="file-text"></i> View Details</button>
+                        ${cert.credential_url ? `<a href="${escapeHTML(cert.credential_url)}" target="_blank" rel="noopener noreferrer" class="cert-verify-link">Verify <i data-lucide="external-link"></i></a>` : ''}
                     </div>
                 </div>
             `;
@@ -3130,24 +3137,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Delegate click listener on certification cards / badges
         document.addEventListener('click', (e) => {
+            if (e.target.closest('a[href]')) return;
             const card = e.target.closest('.cert-card, .certification-card, .cert-badge, [data-cert-title]');
             if (!card) return;
 
             const title = card.dataset.certTitle || card.querySelector('h3, .cert-title, strong')?.textContent || 'Verified Certification';
             const issuer = card.dataset.certIssuer || card.querySelector('.cert-issuer, .issuer, .organization')?.textContent || 'Authorized Institution';
-            const date = card.dataset.certDate || card.querySelector('.cert-date, .date')?.textContent || '2026';
-            const img = card.dataset.certImg || card.querySelector('img')?.src || 'https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=1000&q=80';
-            const link = card.dataset.certLink || card.querySelector('a')?.href || '#';
-            const certId = 'CERT-VERIFIED-' + Math.floor(100000 + Math.random() * 900000);
+            const date = card.dataset.certDate || card.querySelector('.cert-date, .date')?.textContent || '';
+            const rawImg = card.dataset.certImg || card.querySelector('img')?.src || '';
+            const img = rawImg && !rawImg.includes('supabase.co') ? rawImg : '';
+            const link = card.dataset.certLink || '';
+            const certId = card.dataset.certId || '—';
 
             if (titleEl) titleEl.textContent = title;
             if (issuerEl) issuerEl.textContent = issuer;
-            if (dateEl) dateEl.textContent = date;
+            if (dateEl) dateEl.textContent = date || '—';
             if (idEl) idEl.textContent = certId;
-            if (imgEl) imgEl.src = img;
+            if (imgEl) {
+                const imgBox = imgEl.parentElement;
+                if (img) {
+                    imgEl.onerror = () => {
+                        if (imgBox) imgBox.style.display = 'none';
+                    };
+                    imgEl.src = img;
+                    if (imgBox) imgBox.style.display = 'flex';
+                } else if (imgBox) {
+                    imgBox.style.display = 'none';
+                }
+            }
             if (linkEl) {
-                linkEl.href = link !== '#' ? link : 'javascript:void(0)';
-                linkEl.style.display = link !== '#' ? 'inline-flex' : 'none';
+                linkEl.href = link || '#';
+                linkEl.style.display = link ? 'inline-flex' : 'none';
             }
 
             modal.classList.remove('hidden');
@@ -3197,14 +3217,9 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchData().then(() => {
         setTimeout(() => {
             initCursorHover();
-            init3DTilt();
-            initMagneticElements();
-            initTextScramble();
-            initRippleEffect();
             initRollingCounters();
             initScrollTimelinePulses();
             initThemeSwitcher();
-            initParticleCanvas();
             initSoundEvents();
             initDynamicTimeAndWeather();
             initCountdownWidget();
