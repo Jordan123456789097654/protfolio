@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
             loaderBar.style.width = progress + '%';
         }, 80);
 
-        window.addEventListener('load', () => {
+        const finishLoader = () => {
             clearInterval(barInterval);
             loaderBar.style.width = '100%';
             setTimeout(() => {
@@ -20,7 +20,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.remove('is-loading');
                 setTimeout(() => introLoader?.remove(), 950);
             }, 300);
-        });
+        };
+
+        if (document.readyState === 'complete') {
+            setTimeout(finishLoader, 450);
+        } else {
+            window.addEventListener('load', finishLoader);
+            setTimeout(finishLoader, 2000);
+        }
     } else {
         window.addEventListener('load', () => {
             setTimeout(() => {
@@ -71,19 +78,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Mobile nav toggle
     const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
-    
-    if (hamburger) {
-        hamburger.addEventListener('click', () => {
+    const navPillsContainer = document.querySelector('.nav-center-pills');
+
+    if (hamburger && navPillsContainer) {
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
             hamburger.classList.toggle('active');
-            navLinks.classList.toggle('active');
+            navPillsContainer.classList.toggle('active');
         });
 
-        document.querySelectorAll('.nav-links li a').forEach(link => {
+        navPillsContainer.querySelectorAll('.nav-pill').forEach(link => {
             link.addEventListener('click', () => {
                 hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
+                navPillsContainer.classList.remove('active');
             });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!navPillsContainer.contains(e.target) && !hamburger.contains(e.target)) {
+                hamburger.classList.remove('active');
+                navPillsContainer.classList.remove('active');
+            }
         });
     }
 
@@ -431,28 +446,32 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('div');
             card.className = 'project-card tilt-card reveal';
             card.style.cssText = 'background:linear-gradient(145deg, rgba(15,23,42,0.85), rgba(10,18,32,0.95));border:1px solid rgba(111,155,209,0.25);border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 12px 32px rgba(0,0,0,0.4);position:relative;overflow:hidden;';
-            
-            const tags = Array.isArray(p.tags) ? p.tags : (p.tags ? String(p.tags).split(',').map(t => t.trim()) : ['Code', 'Engineering']);
+
+            const tags = Array.isArray(p.tags) ? p.tags : (p.tags ? String(p.tags).split(',').map(t => t.trim()).filter(Boolean) : []);
+            const statusBadge = p.is_current
+                ? `<span style="background:rgba(46,213,115,0.14);border:1px solid rgba(46,213,115,0.4);color:#2ed573;padding:3px 10px;border-radius:99px;font-size:0.72rem;font-weight:700;">● Active</span>`
+                : '';
+            const dateRange = [p.start_date, p.is_current ? 'Present' : p.end_date].filter(Boolean).join(' – ');
             const tagsHtml = tags.map(t => `<span style="background:rgba(111,155,209,0.15);border:1px solid rgba(111,155,209,0.3);color:var(--accent-secondary);padding:3px 10px;border-radius:99px;font-size:0.75rem;font-weight:600;">${escapeHTML(t)}</span>`).join('');
+            const primaryUrl = p.link_url || p.live_url || p.github_url || '';
 
             card.innerHTML = `
                 <div>
-                    ${p.image_url ? `<div style="width:100%;height:160px;border-radius:12px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(255,255,255,0.1);"><img src="${p.image_url}" alt="${escapeHTML(p.title)}" style="width:100%;height:100%;object-fit:cover;"></div>` : ''}
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${tagsHtml}</div>
-                    <h3 style="font-family:var(--font-heading);font-size:1.2rem;color:#fff;margin:0 0 8px 0;">${escapeHTML(p.title)}</h3>
-                    <p style="font-size:0.88rem;line-height:1.5;color:var(--text-secondary);margin:0;">${escapeHTML(p.description || '')}</p>
+                    ${p.image_url ? `<div style="width:100%;height:168px;border-radius:12px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(255,255,255,0.1);"><img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title)}" style="width:100%;height:100%;object-fit:cover;"></div>` : ''}
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                        ${statusBadge}
+                        ${dateRange ? `<span style="font-size:0.75rem;color:var(--text-secondary);font-weight:600;">${escapeHTML(dateRange)}</span>` : ''}
+                        ${tagsHtml}
+                    </div>
+                    <h3 style="font-family:var(--font-heading);font-size:1.22rem;color:#fff;margin:0 0 8px 0;">${escapeHTML(p.title)}</h3>
+                    <p style="font-size:0.9rem;line-height:1.58;color:var(--text-secondary);margin:0;">${escapeHTML(p.description || '')}</p>
                 </div>
 
-                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);gap:10px;">
-                    <div style="display:flex;align-items:center;gap:12px;font-size:0.8rem;color:var(--accent);">
-                        <span><i data-lucide="star" style="width:14px;height:14px;"></i> 12</span>
-                        <span><i data-lucide="git-fork" style="width:14px;height:14px;"></i> 4</span>
-                    </div>
-                    <div style="display:flex;gap:8px;">
-                        ${p.github_url ? `<a href="${p.github_url}" target="_blank" rel="noopener noreferrer" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:6px 12px;border-radius:8px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;"><i data-lucide="github"></i> Code ↗</a>` : ''}
-                        ${p.live_url ? `<a href="${p.live_url}" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg, var(--accent), var(--accent-secondary));color:#0a1220;padding:6px 14px;border-radius:8px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;">Live Demo ↗</a>` : ''}
-                    </div>
-                </div>
+                ${(primaryUrl || p.github_url) ? `
+                <div style="display:flex;align-items:center;justify-content:flex-end;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);gap:8px;">
+                    ${p.github_url && p.github_url !== primaryUrl ? `<a href="${escapeHTML(p.github_url)}" target="_blank" rel="noopener noreferrer" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:7px 13px;border-radius:8px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;"><i data-lucide="github"></i> Code ↗</a>` : ''}
+                    ${primaryUrl ? `<a href="${escapeHTML(primaryUrl)}" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg, var(--accent), var(--accent-secondary));color:#0a1220;padding:7px 15px;border-radius:8px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;">View Project ↗</a>` : ''}
+                </div>` : ''}
             `;
             grid.appendChild(card);
         });
@@ -751,20 +770,23 @@ document.addEventListener('DOMContentLoaded', () => {
         grid.innerHTML = '';
 
         publishedGrades.forEach(grade => {
+            const gradeText = grade.grade || grade.letter_grade || 'N/A';
+            const gpaPoints = grade.gpa || grade.gpa_points;
+            const reportUrl = grade.report_card_url || grade.attachment_url;
             const card = document.createElement('div');
             card.className = 'grade-card tilt-card reveal';
             card.style.cssText = 'background:linear-gradient(145deg, rgba(15,23,42,0.8), rgba(10,18,32,0.9));border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,0.3);';
             card.innerHTML = `
                 <div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
-                        <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">${grade.school_year || ''} ${grade.term ? '• ' + grade.term : ''}</span>
-                        <span style="background:rgba(46,213,115,0.15);border:1px solid #2ed573;color:#2ed573;padding:2px 10px;border-radius:99px;font-weight:700;font-size:0.85rem;">Grade: ${grade.letter_grade || 'A'} ${grade.gpa_points ? `(${grade.gpa_points})` : ''}</span>
+                        <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">${escapeHTML(grade.school_year || '')} ${grade.term ? '• ' + escapeHTML(grade.term) : ''}</span>
+                        <span style="background:rgba(46,213,115,0.15);border:1px solid #2ed573;color:#2ed573;padding:2px 10px;border-radius:99px;font-weight:700;font-size:0.85rem;">${escapeHTML(gradeText)}${gpaPoints ? ` (${escapeHTML(gpaPoints)} GPA)` : ''}</span>
                     </div>
-                    <h4 style="font-family:var(--font-heading);font-size:1.1rem;margin:0;color:#fff;">${grade.subject}</h4>
+                    <h4 style="font-family:var(--font-heading);font-size:1.1rem;margin:0;color:#fff;">${escapeHTML(grade.subject)}</h4>
                 </div>
-                ${grade.attachment_url ? `
+                ${reportUrl ? `
                     <div style="margin-top:auto;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.1);">
-                        <a href="${grade.attachment_url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:0.82rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;">
+                        <a href="${escapeHTML(reportUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:0.82rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;">
                             <i data-lucide="file-text"></i> View Attached Report Card ↗
                         </a>
                     </div>
@@ -3206,8 +3228,132 @@ document.addEventListener('DOMContentLoaded', () => {
             trackVisitorAnalytics();
             initSeasonalTheme();
             initRealtimeSync();
+            initCommandPalette();
         }, 200);
     });
+
+    function initCommandPalette() {
+        const overlay = document.getElementById('command-palette');
+        const input = document.getElementById('cmd-input');
+        const resultsEl = document.getElementById('cmd-results');
+        const triggerBtn = document.getElementById('cmd-palette-btn');
+        if (!overlay || !input || !resultsEl) return;
+
+        const items = [
+            { label: 'About Me', group: 'Navigate', action: () => scrollToSection('#about') },
+            { label: 'Featured Projects', group: 'Navigate', action: () => scrollToSection('#projects') },
+            { label: 'Clubs & Activities', group: 'Navigate', action: () => scrollToSection('#experience') },
+            { label: 'Certifications & Badges', group: 'Navigate', action: () => scrollToSection('#certifications') },
+            { label: 'Achievements & Awards', group: 'Navigate', action: () => scrollToSection('#achievements') },
+            { label: 'Gallery & Photos', group: 'Navigate', action: () => scrollToSection('#gallery') },
+            { label: 'Strengths & Skills', group: 'Navigate', action: () => scrollToSection('#skills') },
+            { label: 'Recommendations & Endorsements', group: 'Navigate', action: () => scrollToSection('#recommendations') },
+            { label: 'FAQ', group: 'Navigate', action: () => scrollToSection('#faq') },
+            { label: 'Contact & Collaborate', group: 'Navigate', action: () => scrollToSection('#contact') },
+            { label: 'Switch Theme: Varsity Gold', group: 'Theme', action: () => document.documentElement.removeAttribute('data-theme') },
+            { label: 'Switch Theme: Crimson', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'crimson') },
+            { label: 'Switch Theme: Emerald', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'emerald') },
+            { label: 'Switch Theme: Royal Blue', group: 'Theme', action: () => document.documentElement.setAttribute('data-theme', 'royal') },
+            { label: 'Toggle Sound FX', group: 'Action', action: () => document.getElementById('sound-toggle')?.click() },
+            { label: 'Print / Save Portfolio PDF', group: 'Action', action: () => window.print() },
+            { label: 'Open Admin Panel', group: 'Action', action: () => { window.location.href = '/admin/'; } }
+        ];
+
+        let activeIdx = 0;
+        let filtered = items;
+
+        function scrollToSection(sel) {
+            const target = document.querySelector(sel);
+            if (!target) return;
+            if (lenis) lenis.scrollTo(target);
+            else target.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function render(query = '') {
+            const q = query.trim().toLowerCase();
+            filtered = q
+                ? items.filter(i => i.label.toLowerCase().includes(q) || i.group.toLowerCase().includes(q))
+                : items;
+            activeIdx = 0;
+
+            if (filtered.length === 0) {
+                resultsEl.innerHTML = '<div class="cmd-empty">No matching commands found</div>';
+                return;
+            }
+
+            resultsEl.innerHTML = filtered.map((item, idx) => `
+                <button type="button" class="cmd-item ${idx === activeIdx ? 'active' : ''}" data-idx="${idx}">
+                    <span class="cmd-item-label">${escapeHTML(item.label)}</span>
+                    <span class="cmd-item-group">${escapeHTML(item.group)}</span>
+                </button>
+            `).join('');
+
+            resultsEl.querySelectorAll('.cmd-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    executeItem(idx);
+                });
+            });
+        }
+
+        function executeItem(idx) {
+            const item = filtered[idx];
+            if (!item) return;
+            close();
+            item.action();
+        }
+
+        function open() {
+            overlay.classList.remove('hidden');
+            input.value = '';
+            render('');
+            setTimeout(() => input.focus(), 20);
+        }
+
+        function close() {
+            overlay.classList.add('hidden');
+        }
+
+        if (triggerBtn) triggerBtn.addEventListener('click', open);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) close();
+        });
+
+        input.addEventListener('input', () => render(input.value));
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIdx = (activeIdx + 1) % Math.max(1, filtered.length);
+                updateActive();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIdx = (activeIdx - 1 + filtered.length) % Math.max(1, filtered.length);
+                updateActive();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                executeItem(activeIdx);
+            } else if (e.key === 'Escape') {
+                close();
+            }
+        });
+
+        function updateActive() {
+            resultsEl.querySelectorAll('.cmd-item').forEach((el, idx) => {
+                el.classList.toggle('active', idx === activeIdx);
+                if (idx === activeIdx) el.scrollIntoView({ block: 'nearest' });
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (overlay.classList.contains('hidden')) open();
+                else close();
+            } else if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+                close();
+            }
+        });
+    }
 });
 
 

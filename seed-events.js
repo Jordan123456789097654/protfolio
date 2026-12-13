@@ -1,14 +1,7 @@
-const { Pool } = require('pg');
-const dns = require('dns');
-if (dns.setDefaultResultOrder) dns.setDefaultResultOrder('ipv4first');
-
-function ipv4Lookup(hostname, options, callback) {
-  if (typeof options === 'function') { callback = options; options = {}; }
-  dns.lookup(hostname, { family: 4, all: false }, callback);
-}
-
-const url = (process.env.DATABASE_URL || 'postgresql://postgres.yawerazplomaixydplyh:Swr0zw7CSc0yaaId@aws-0-us-west-2.pooler.supabase.com:6543/postgres').trim();
-const pool = new Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, lookup: ipv4Lookup });
+require('dotenv').config();
+const { createPool } = require('./lib/db');
+const pool = createPool();
+if (!pool) { console.error('DATABASE_URL not set'); process.exit(1); }
 
 async function seedSchoolEvents() {
   try {

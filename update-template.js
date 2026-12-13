@@ -1,14 +1,7 @@
-const { Pool } = require('pg');
-const dns = require('dns');
-if (dns.setDefaultResultOrder) dns.setDefaultResultOrder('ipv4first');
-
-function ipv4Lookup(hostname, options, callback) {
-  if (typeof options === 'function') { callback = options; options = {}; }
-  dns.lookup(hostname, { family: 4, all: false }, callback);
-}
-
-const url = (process.env.DATABASE_URL || 'postgresql://postgres.yawerazplomaixydplyh:Swr0zw7CSc0yaaId@aws-0-us-west-2.pooler.supabase.com:6543/postgres').trim();
-const pool = new Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, lookup: ipv4Lookup });
+require('dotenv').config();
+const { createPool } = require('./lib/db');
+const pool = createPool();
+if (!pool) { console.error('DATABASE_URL not set'); process.exit(1); }
 
 const ultraDetailedTemplate = `<div style="background-color:#070b14; padding:50px 20px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
   <div style="max-width:680px; margin:0 auto; background-color:#111827; border-radius:16px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.6); border:1px solid #1f2937; color:#e5e7eb;">

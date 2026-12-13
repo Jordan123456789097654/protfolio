@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio</title>
+    <title>Jordan Daniels — Portfolio</title>
+    <meta name="description" content="Personal portfolio of Jordan Daniels — Lead Robotics Coder, FBLA Secretary, Developer & Creator. Explore projects, clubs, certifications, awards, and endorsements.">
+    <meta property="og:title" content="Jordan Daniels — Portfolio">
+    <meta property="og:description" content="Lead Robotics Coder, FBLA Secretary, Developer & Creator. Projects, achievements, certifications, and endorsements.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +74,11 @@
             </div>
 
             <div class="nav-right">
+                <!-- Quick Command Palette Trigger -->
+                <button id="cmd-palette-btn" class="cmd-btn magnetic" title="Quick Jump (Ctrl+K)" aria-label="Quick Jump (Ctrl+K)">
+                    <i data-lucide="search"></i>
+                    <span class="cmd-kbd">⌘K</span>
+                </button>
                 <!-- Multi-Language Switcher -->
                 <button id="lang-toggle" class="lang-btn magnetic" title="Translate Language" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fff;padding:6px 12px;border-radius:99px;font-weight:700;font-size:0.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
                     <span id="lang-flag">🇺🇸</span> <span id="lang-code">EN</span>
@@ -444,6 +454,18 @@
                     Verify Original Link ↗
                 </a>
             </div>
+        </div>
+    </div>
+
+    <!-- Command Palette (Ctrl+K / Cmd+K) -->
+    <div id="command-palette" class="cmd-overlay hidden" role="dialog" aria-modal="true" aria-label="Quick Navigation">
+        <div class="cmd-modal">
+            <div class="cmd-input-wrap">
+                <i data-lucide="search"></i>
+                <input type="text" id="cmd-input" placeholder="Jump to section, switch theme, or run action..." autocomplete="off">
+                <kbd class="cmd-esc">ESC</kbd>
+            </div>
+            <div id="cmd-results" class="cmd-results"></div>
         </div>
     </div>
 

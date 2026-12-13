@@ -146,6 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('password-form').addEventListener('submit', handlePasswordChange);
     document.getElementById('export-btn').addEventListener('click', handleExport);
+    const importBackupInput = document.getElementById('import-backup-file');
+    if (importBackupInput) importBackupInput.addEventListener('change', handleImportBackup);
     document.getElementById('spotify-connect-btn').addEventListener('click', () => {
         window.location.href = '/admin/spotify/login';
     });
@@ -1430,6 +1432,41 @@ async function handleExport() {
         showToast('Backup downloaded', 'success');
     } catch (e) {
         showToast('Error downloading backup', 'error');
+    }
+}
+
+async function handleImportBackup(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const statusEl = document.getElementById('import-backup-status');
+    if (!confirm(`Restore database from "${file.name}"? This will replace existing portfolio rows with the backup data.`)) {
+        e.target.value = '';
+        return;
+    }
+
+    try {
+        if (statusEl) statusEl.textContent = 'Restoring backup into Railway PostgreSQL...';
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const res = await fetch('/admin/import-backup', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Restore failed');
+
+        const summaryText = Object.entries(data.summary || {})
+            .map(([t, c]) => `${t}: ${c}`)
+            .join(', ');
+        if (statusEl) statusEl.textContent = `✓ Restored (${summaryText})`;
+        showToast('Database backup restored successfully! Reloading...', 'success');
+        setTimeout(() => window.location.reload(), 1200);
+    } catch (err) {
+        if (statusEl) statusEl.textContent = `✗ Error: ${err.message}`;
+        showToast(err.message || 'Error restoring backup', 'error');
+    } finally {
+        e.target.value = '';
     }
 }
 

@@ -2,58 +2,40 @@ require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
-const { Pool } = require('pg');
-const { ensureBucket } = require('./lib/supabaseStorage');
+const { createPool, ensureSchema, getBaseUrl, getDatabaseUrl } = require('./lib/db');
+const { ensureUploadsDir, getMediaBuffer } = require('./lib/mediaStorage');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Database connection pool with automatic pooler & direct fallback
-const dns = require('dns');
-if (dns.setDefaultResultOrder) {
-  dns.setDefaultResultOrder('ipv4first');
-}
+// Trust Railway / reverse proxy headers (required for req.protocol, req.ip, secure cookies)
+app.set('trust proxy', 1);
 
-// Force IPv4 lookup function for pg pool connection socket
-function ipv4Lookup(hostname, options, callback) {
-  if (typeof options === 'function') {
-    callback = options;
-    options = {};
+let pool = createPool();
+let dbConnected = false;
+
+async function initDatabase() {
+  if (!pool) {
+    console.warn('⚠️ DATABASE_URL is not set — running with local JSON fallback store.');
+    return;
   }
-  dns.lookup(hostname, { family: 4, all: false }, callback);
+  try {
+    await pool.query('SELECT NOW()');
+    dbConnected = true;
+    console.log('✓ Connected to Railway PostgreSQL database.');
+    await ensureSchema(pool);
+    console.log('✓ Database schema verified.');
+  } catch (err) {
+    dbConnected = false;
+    console.error('✗ PostgreSQL connection/schema error:', err.message);
+  }
 }
 
-const primaryUrl = 'postgresql://postgres.yawerazplomaixydplyh:Swr0zw7CSc0yaaId@aws-0-us-west-2.pooler.supabase.com:5432/postgres';
-const fallbackUrl = (process.env.DATABASE_URL || 'postgresql://postgres.yawerazplomaixydplyh:Swr0zw7CSc0yaaId@aws-0-us-west-2.pooler.supabase.com:6543/postgres').trim();
-
-function createPool(url) {
-  const cleanUrl = url.replace(/[?&]sslmode=[^&]*/g, '');
-  return new Pool({
-    connectionString: cleanUrl,
-    ssl: { rejectUnauthorized: false },
-    lookup: ipv4Lookup,
-    max: 10,
-    connectionTimeoutMillis: 10000,
-    idleTimeoutMillis: 30000
-  });
-}
-
-let pool = createPool(primaryUrl);
-
-pool.query('SELECT NOW()')
-  .then(() => console.log('✓ Connected to Supabase PostgreSQL database cleanly.'))
-  .catch(err => {
-    console.warn('⚠️ Primary DB retry:', err.message);
-    pool = createPool(fallbackUrl);
-    app.locals.pool = pool;
-    pool.query('SELECT NOW()')
-      .then(() => console.log('✓ Connected to database via fallback URL'))
-      .catch(fallbackErr => console.error('✗ Database connection failed:', fallbackErr.message));
-  });
+initDatabase();
 
 // Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // ── Security Headers ─────────────────────────────────────────────
 app.use((req, res, next) => {
@@ -83,6 +65,21 @@ function rateLimit(windowMs, max) {
     next();
   };
 }
+// Serve uploaded media from PostgreSQL (or local disk / Railway Volume)
+ensureUploadsDir();
+app.get('/uploads/:filename', async (req, res, next) => {
+  try {
+    const media = await getMediaBuffer(req.params.filename, req.app.locals.pool);
+    if (!media) return next();
+    if (media.mimetype) res.setHeader('Content-Type', media.mimetype);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    if (media.filePath) return res.sendFile(media.filePath);
+    return res.send(media.buffer);
+  } catch (err) {
+    return next();
+  }
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
@@ -99,9 +96,26 @@ app.use(session({
 // Make pool available to route handlers
 app.locals.pool = pool;
 
-// Best-effort: create the Supabase Storage bucket for image uploads if it
-// doesn't already exist. Safe to skip if Supabase Storage isn't configured.
-ensureBucket();
+// Health check endpoint for Railway
+app.get('/api/health', async (req, res) => {
+  let dbStatus = 'disconnected';
+  if (req.app.locals.pool) {
+    try {
+      await req.app.locals.pool.query('SELECT 1');
+      dbStatus = 'connected';
+      dbConnected = true;
+    } catch (_) {
+      dbStatus = 'error';
+    }
+  } else if (!getDatabaseUrl()) {
+    dbStatus = 'fallback';
+  }
+  res.json({
+    status: 'ok',
+    database: dbStatus,
+    uptime: Math.round(process.uptime())
+  });
+});
 
 // Mount routes — more specific paths first so they take priority over '/admin'
 const apiRouter = require('./routes/api');
@@ -271,7 +285,7 @@ app.listen(port, () => {
                     <div style="background-color:#1f2937; border:1px solid #374151; border-radius:10px; padding:24px; text-align:center;">
                       <h4 style="margin:0 0 12px 0; color:#fbbf24; font-size:16px;">Leave Feedback & Rating ⭐</h4>
                       <p style="margin:0 0 16px 0; font-size:14px; color:#9ca3af;">Click below to submit your rating:</p>
-                      <a href="http://localhost:3000/?feedbackToken=${m.cancel_token}" style="display:inline-block; background: linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:12px 28px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px;">Leave Quick Feedback ↗</a>
+                      <a href="${getBaseUrl()}/?feedbackToken=${m.cancel_token}" style="display:inline-block; background: linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:12px 28px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px;">Leave Quick Feedback ↗</a>
                     </div>
                   </div>
                 </div>

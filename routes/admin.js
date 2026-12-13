@@ -4,7 +4,9 @@ const crypto = require('crypto');
 const path = require('path');
 const requireAuth = require('../lib/authMiddleware');
 const { hashPassword, verifyPassword, isHashed } = require('../lib/auth');
-const { uploadImage, listMedia, deleteMedia } = require('../lib/supabaseStorage');
+const { uploadImage, listMedia, deleteMedia } = require('../lib/mediaStorage');
+const { getBaseUrl } = require('../lib/db');
+const { restoreBackup, SUPPORTED_TABLES } = require('../lib/backupRestore');
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -134,7 +136,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     if (!req.file.mimetype.startsWith('image/')) {
       return res.status(400).json({ error: 'Only image files are allowed.' });
     }
-    const url = await uploadImage(req.file.buffer, req.file.originalname, req.file.mimetype);
+    const url = await uploadImage(req.file.buffer, req.file.originalname, req.file.mimetype, req.app.locals.pool);
     res.json({ url });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -144,11 +146,11 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 router.get('/export', async (req, res) => {
   try {
     const pool = req.app.locals.pool;
-    const tables = ['site_config', 'projects', 'skills', 'experience', 'achievements', 'gallery', 'testimonials', 'social_links', 'contact_messages'];
+    const tables = SUPPORTED_TABLES.filter(t => t !== 'spotify_auth');
     const backup = { exported_at: new Date().toISOString() };
 
     for (const table of tables) {
-      const { rows } = await pool.query(`SELECT * FROM ${table}`);
+      const { rows } = await pool.query(`SELECT * FROM ${table}`).catch(() => ({ rows: [] }));
       backup[table] = rows;
     }
 
@@ -161,6 +163,26 @@ router.get('/export', async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(JSON.stringify(backup, null, 2));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/import-backup', upload.single('file'), async (req, res) => {
+  try {
+    let backupData = null;
+    if (req.file && req.file.buffer) {
+      backupData = JSON.parse(req.file.buffer.toString('utf8'));
+    } else if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+      backupData = req.body;
+    }
+
+    if (!backupData) {
+      return res.status(400).json({ error: 'Please upload a valid .json backup file.' });
+    }
+
+    const summary = await restoreBackup(req.app.locals.pool, backupData);
+    res.json({ success: true, summary });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1080,7 +1102,7 @@ router.put('/settings/email-templates', async (req, res) => {
 // ══════════════════════════════════════════════════════════════════
 router.get('/media', async (req, res) => {
   try {
-    const mediaFiles = await listMedia();
+    const mediaFiles = await listMedia(req.app.locals.pool);
     res.json(mediaFiles);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1089,7 +1111,7 @@ router.get('/media', async (req, res) => {
 
 router.delete('/media/:filename', async (req, res) => {
   try {
-    const success = await deleteMedia(req.params.filename);
+    const success = await deleteMedia(req.params.filename, req.app.locals.pool);
     res.json({ success });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1192,9 +1214,7 @@ router.post('/recommendations/request', async (req, res) => {
     const config = configRows[0] || {};
     const studentName = config.name || 'Jordan';
     const apiKey = config.resend_api_key || process.env.RESEND_API_KEY || '';
-    const host = req.get('host') || 'localhost:3000';
-    const protocol = req.protocol || 'http';
-    const formUrl = `${protocol}://${host}/recommend-teacher.html?token=${token}`;
+    const formUrl = `${getBaseUrl(req)}/recommend-teacher.html?token=${token}`;
 
     const isMentor = recipient_type === 'mentor';
     
@@ -1617,9 +1637,7 @@ router.put('/meetings/:id', async (req, res) => {
     if (meeting.email && (status === 'confirmed' || status === 'cancelled' || status === 'declined')) {
       const hour = parseInt(meeting.time_slot.split(':')[0], 10);
       const timeDisplay = isNaN(hour) ? meeting.time_slot : new Date(2000, 0, 1, hour, 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      const protocol = req.protocol || 'https';
-      const host = req.get('host') || 'localhost:3000';
-      const cancelUrl = `${protocol}://${host}/api/meetings/cancel/${meeting.cancel_token}`;
+      const cancelUrl = `${getBaseUrl(req)}/api/meetings/cancel/${meeting.cancel_token}`;
 
       if (status === 'confirmed') {
         const { rows: configRows } = await req.app.locals.pool.query('SELECT name, meeting_email_template FROM site_config LIMIT 1');

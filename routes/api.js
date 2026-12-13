@@ -1,7 +1,8 @@
 const router = require('express').Router();
 const multer = require('multer');
 const { getNowPlaying } = require('../lib/spotify');
-const { uploadImage } = require('../lib/supabaseStorage');
+const { uploadImage } = require('../lib/mediaStorage');
+const { getBaseUrl } = require('../lib/db');
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -161,47 +162,6 @@ router.get('/recommendations', async (req, res) => {
     'SELECT * FROM recommendations WHERE is_published = true ORDER BY sort_order ASC, created_at DESC'
   );
   res.json(rows);
-});
-
-// ── GET School & Public Events ────────────────────────────────────
-router.get('/events', async (req, res) => {
-  try {
-    const { rows } = await safeQuery(
-      req.app.locals.pool,
-      'SELECT * FROM school_events WHERE is_published = true ORDER BY event_date ASC'
-    );
-    res.json(rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ── GET Grades & GPA ─────────────────────────────────────────────
-router.get('/grades', async (req, res) => {
-  try {
-    const { rows: configRows } = await safeQuery(req.app.locals.pool, 'SELECT show_grades_publicly, gpa_unweighted, gpa_weighted FROM site_config LIMIT 1');
-    const config = configRows[0] || {};
-    
-    if (!config.show_grades_publicly) {
-      return res.json({
-        show_grades_publicly: false,
-        grades: [],
-        gpa_unweighted: config.gpa_unweighted || '',
-        gpa_weighted: config.gpa_weighted || ''
-      });
-    }
-
-    const { rows: grades } = await safeQuery(req.app.locals.pool, 'SELECT * FROM grades WHERE is_published = true ORDER BY sort_order ASC, created_at DESC');
-
-    res.json({
-      show_grades_publicly: true,
-      gpa_unweighted: config.gpa_unweighted || '',
-      gpa_weighted: config.gpa_weighted || '',
-      grades: grades || []
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
 });
 
 // ── POST Meeting Feedback / Testimonial ───────────────────────────
@@ -380,16 +340,6 @@ router.post('/events/:id/rsvp', async (req, res) => {
   }
 });
 
-
-// ── GET Spotify now-playing ───────────────────────────────────────
-router.get('/spotify/now-playing', async (req, res) => {
-  try {
-    const data = await getNowPlaying(req.app.locals.pool);
-    res.json(data);
-  } catch (err) {
-    res.json({ connected: false, isPlaying: false });
-  }
-});
 
 // ── GET FAQs endpoint ─────────────────────────────────────────────
 router.get('/faqs', async (req, res) => {
@@ -810,10 +760,9 @@ router.post('/meetings/book', async (req, res) => {
     // Format readable time display
     const hour = parseInt(time_slot.split(':')[0], 10);
     const timeDisplay = new Date(2000, 0, 1, hour, 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const protocol = req.protocol || 'https';
-    const host = req.get('host') || 'localhost:3000';
-    const confirmUrl = `${protocol}://${host}/api/meetings/confirm/${confirmToken}`;
-    const cancelUrl = `${protocol}://${host}/api/meetings/cancel/${cancelToken}`;
+    const baseUrl = getBaseUrl(req);
+    const confirmUrl = `${baseUrl}/api/meetings/confirm/${confirmToken}`;
+    const cancelUrl = `${baseUrl}/api/meetings/cancel/${cancelToken}`;
     const studentName = config.name || 'Jordan';
 
     // Send email notification to student (admin) with Action Links
@@ -1025,9 +974,7 @@ router.all('/meetings/confirm/:token', async (req, res) => {
     // Format readable time display
     const hour = parseInt(meeting.time_slot.split(':')[0], 10);
     const timeDisplay = new Date(2000, 0, 1, hour, 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const protocol = req.protocol || 'https';
-    const host = req.get('host') || 'localhost:3000';
-    const cancelUrl = `${protocol}://${host}/api/meetings/cancel/${meeting.cancel_token}`;
+    const cancelUrl = `${getBaseUrl(req)}/api/meetings/cancel/${meeting.cancel_token}`;
 
     // Fetch site config for custom email template
     const { rows: configRows } = await safeQuery(

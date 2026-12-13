@@ -1154,9 +1154,16 @@
                     </div>
 
                     <div class="settings-card">
-                        <h3>Database Backup</h3>
-                        <p class="settings-desc">Download a full JSON export of your portfolio data (config, projects, skills, experience, achievements, testimonials, social links, and messages).</p>
-                        <button id="export-btn" class="btn-outline">Download Backup (.json)</button>
+                        <h3>Database Backup &amp; Restore</h3>
+                        <p class="settings-desc">Download a full JSON export of your portfolio data, or restore from a Supabase/Portfolio <code>.backup.json</code> file into Railway PostgreSQL.</p>
+                        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                            <button id="export-btn" class="btn-outline">Download Backup (.json)</button>
+                            <label for="import-backup-file" class="btn-primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0;">
+                                📥 Restore Backup (.json)
+                            </label>
+                            <input type="file" id="import-backup-file" accept=".json,application/json" style="display:none;">
+                        </div>
+                        <div id="import-backup-status" style="margin-top:12px;font-size:0.85rem;color:var(--text-secondary);"></div>
                     </div>
                 </section>
             </main>

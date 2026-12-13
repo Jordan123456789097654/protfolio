@@ -3572,6 +3572,174 @@ section:has(.reveal.active) .hollow-bg-text {
     text-shadow: 0 0 12px var(--accent-glow);
 }
 
+/* ── Command Palette (Ctrl+K / Cmd+K) ───────────────────────────── */
+.cmd-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+    padding: 6px 11px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.cmd-btn:hover {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.12);
+}
+
+.cmd-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.cmd-kbd {
+    font-family: monospace;
+    font-size: 0.72rem;
+    opacity: 0.75;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+.cmd-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: rgba(5, 10, 20, 0.78);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+}
+
+.cmd-overlay.hidden {
+    display: none;
+}
+
+.cmd-modal {
+    width: min(560px, 92vw);
+    background: linear-gradient(145deg, rgba(16, 26, 46, 0.98), rgba(10, 18, 32, 0.98));
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 32px rgba(var(--accent-rgb), 0.15);
+    overflow: hidden;
+}
+
+.cmd-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cmd-input-wrap svg {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+#cmd-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 0.98rem;
+    font-family: var(--font-body);
+}
+
+.cmd-esc {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 3px 7px;
+    border-radius: 5px;
+}
+
+.cmd-results {
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.cmd-item {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    text-align: left;
+    transition: background 0.15s ease;
+}
+
+.cmd-item:hover,
+.cmd-item.active {
+    background: rgba(var(--accent-rgb), 0.16);
+    color: #fff;
+}
+
+.cmd-item-group {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    opacity: 0.85;
+}
+
+.cmd-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ── Mobile Navigation Drawer Fix ───────────────────────────────── */
+@media (max-width: 900px) {
+    .cmd-kbd {
+        display: none;
+    }
+
+    .nav-center-pills.active {
+        display: flex !important;
+        flex-direction: column;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 16px;
+        right: 16px;
+        background: rgba(10, 18, 32, 0.96);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(var(--accent-rgb), 0.3);
+        border-radius: 16px;
+        padding: 12px;
+        gap: 6px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        z-index: 9999;
+    }
+
+    .nav-center-pills.active .nav-pill {
+        width: 100%;
+        text-align: left;
+        padding: 10px 14px;
+        border-radius: 10px;
+    }
+}
+
 
 
 
