@@ -3923,6 +3923,335 @@ section:has(.reveal.active) .hollow-bg-text {
     border: 1px dashed rgba(255, 255, 255, 0.12);
 }
 
+/* ==========================================================================
+   WEB UI STYLE SYSTEM — TOKENIZED LIGHT & DARK OVERRIDE LAYER
+   ========================================================================== */
+body {
+    background: rgb(var(--canvas)) !important;
+    color: rgb(var(--ink)) !important;
+    font-family: var(--font-sans) !important;
+    line-height: 1.6;
+}
+
+.hollow-bg-text,
+.ambient-glow,
+.grain-overlay,
+.scanline-beam,
+.hero-bg-blobs,
+.photo-glow-ring {
+    display: none !important;
+}
+
+h1, h2, h3, h4, .section-title, .hero-title-text {
+    font-family: var(--font-sans) !important;
+    color: rgb(var(--ink)) !important;
+    text-shadow: none !important;
+}
+
+.hero-title-text {
+    font-size: clamp(2.5rem, 5vw, 4rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.025em !important;
+}
+
+.hero-subtitle-text {
+    color: rgb(var(--soft)) !important;
+    font-weight: 600 !important;
+}
+
+.hero-desc-text,
+.about-bio p,
+.timeline-desc,
+.faq-answer,
+p {
+    color: rgb(var(--soft));
+    max-width: 65ch;
+}
+
+/* Navigation */
+#navbar {
+    background: rgb(var(--canvas) / 0.88) !important;
+    border-bottom: 1px solid rgb(var(--line)) !important;
+    backdrop-filter: blur(12px);
+}
+
+.nav-pill {
+    color: rgb(var(--soft)) !important;
+    border-radius: var(--radius-md) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition: background-color 150ms ease, color 150ms ease !important;
+}
+
+.nav-pill:hover {
+    background: rgb(var(--muted)) !important;
+    color: rgb(var(--ink)) !important;
+}
+
+.nav-pill.active {
+    background: rgb(var(--muted)) !important;
+    color: rgb(var(--accent)) !important;
+}
+
+.cmd-btn,
+.lang-btn,
+.theme-btn,
+.sound-btn {
+    background: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    color: rgb(var(--ink)) !important;
+    border-radius: var(--radius-md) !important;
+    min-height: 36px;
+}
+
+.cmd-btn:hover,
+.lang-btn:hover,
+.theme-btn:hover,
+.sound-btn:hover {
+    background: rgb(var(--muted)) !important;
+    border-color: rgb(var(--line)) !important;
+}
+
+/* Buttons — one solid accent, no gradients */
+.btn-primary,
+.submit-btn {
+    background: rgb(var(--accent)) !important;
+    border: 1px solid rgb(var(--accent)) !important;
+    color: rgb(var(--accent-fg)) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: none !important;
+    font-weight: 600 !important;
+    min-height: 40px;
+    transition: opacity 150ms ease, transform 150ms ease !important;
+}
+
+.btn-primary:hover,
+.submit-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    color: rgb(var(--ink)) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: none !important;
+    min-height: 40px;
+}
+
+.btn-outline:hover {
+    background: rgb(var(--muted)) !important;
+}
+
+/* Surfaces & Cards — bordered, calm, no lift */
+.bento-item,
+.stat-item,
+.timeline-content,
+.achievement-card,
+.cert-card,
+.recommendation-card,
+.faq-item,
+.contact-form-container,
+.social-card,
+.journey-card,
+.time-status-pill,
+.weather-status-pill,
+.class-year-badge {
+    background: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: none !important;
+    color: rgb(var(--ink)) !important;
+    transform: none !important;
+}
+
+.bento-item:hover,
+.achievement-card:hover,
+.cert-card:hover,
+.recommendation-card:hover,
+.journey-card:hover {
+    transform: none !important;
+    border-color: rgb(var(--line)) !important;
+}
+
+/* Inputs & Labels */
+.form-group label {
+    color: rgb(var(--soft)) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    margin-bottom: 6px !important;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    background: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    border-radius: var(--radius-md) !important;
+    color: rgb(var(--ink)) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 14px !important;
+}
+
+/* Section Tags & Stats */
+.section-tag,
+.laser-tag {
+    color: rgb(var(--accent)) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.04em !important;
+}
+
+.stat-number {
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--ink)) !important;
+}
+
+.stat-label {
+    color: rgb(var(--soft)) !important;
+}
+
+/* Timeline & Badges */
+.journey-timeline {
+    border-left: 2px solid rgb(var(--line)) !important;
+}
+
+.journey-year-marker::before {
+    background: rgb(var(--accent)) !important;
+    box-shadow: none !important;
+}
+
+.journey-year-badge {
+    background: rgb(var(--muted)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    color: rgb(var(--ink)) !important;
+    border-radius: var(--radius-md) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.journey-filter-pill {
+    background: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    color: rgb(var(--soft)) !important;
+    border-radius: var(--radius-full) !important;
+    min-height: 34px;
+}
+
+.journey-filter-pill.active {
+    background: rgb(var(--accent)) !important;
+    border-color: rgb(var(--accent)) !important;
+    color: rgb(var(--accent-fg)) !important;
+}
+
+.journey-badge {
+    border-radius: var(--radius-sm) !important;
+}
+
+.journey-badge-club,
+.journey-badge-cert {
+    background: rgb(var(--status-info-bg)) !important;
+    color: rgb(var(--status-info-fg)) !important;
+    border: 1px solid rgb(var(--status-info-line)) !important;
+}
+
+.journey-badge-project {
+    background: rgb(var(--status-success-bg)) !important;
+    color: rgb(var(--status-success-fg)) !important;
+    border: 1px solid rgb(var(--status-success-line)) !important;
+}
+
+.journey-badge-award {
+    background: rgb(var(--status-warn-bg)) !important;
+    color: rgb(var(--status-warn-fg)) !important;
+    border: 1px solid rgb(var(--status-warn-line)) !important;
+}
+
+.journey-card-title {
+    color: rgb(var(--ink)) !important;
+}
+
+.journey-card-sub {
+    color: rgb(var(--accent)) !important;
+}
+
+.journey-card-desc,
+.journey-date,
+.journey-year-count {
+    color: rgb(var(--soft)) !important;
+}
+
+/* Command Palette */
+.cmd-overlay {
+    background: rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(4px) !important;
+}
+
+.cmd-modal {
+    background: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--line)) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25) !important;
+}
+
+.cmd-input-wrap {
+    border-bottom: 1px solid rgb(var(--line)) !important;
+}
+
+#cmd-input {
+    color: rgb(var(--ink)) !important;
+}
+
+.cmd-item {
+    color: rgb(var(--ink)) !important;
+    border-radius: var(--radius-md) !important;
+}
+
+.cmd-item:hover,
+.cmd-item.active {
+    background: rgb(var(--muted)) !important;
+    color: rgb(var(--ink)) !important;
+}
+
+.cmd-item-group {
+    color: rgb(var(--accent)) !important;
+}
+
+.cmd-esc,
+.cmd-kbd {
+    background: rgb(var(--muted)) !important;
+    color: rgb(var(--soft)) !important;
+    border: 1px solid rgb(var(--line));
+}
+
+/* Mobile Nav Drawer */
+@media (max-width: 900px) {
+    .nav-center-pills.active {
+        background: rgb(var(--surface)) !important;
+        border: 1px solid rgb(var(--line)) !important;
+        border-radius: var(--radius-lg) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .nav-center-pills.active .nav-pill {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+}
+
+/* Footer */
+footer {
+    background: rgb(var(--canvas)) !important;
+    border-top: 1px solid rgb(var(--line)) !important;
+    color: rgb(var(--soft)) !important;
+}
+
+.footer-logo {
+    color: rgb(var(--ink)) !important;
+}
+
 
 
 
