@@ -989,6 +989,38 @@ function cleanAIOutput(text) {
   return cleaned.trim();
 }
 
+function buildLocalAIDraft(prompt, config = {}) {
+  const name = config.name || 'Jordan';
+  const title = config.title || 'Developer & Student Leader';
+  const lower = String(prompt || '').toLowerCase();
+
+  // Extract user notes if present in the prompt
+  const notesMatch = String(prompt || '').match(/(?:notes?|bullets?|details?|context)\s*:\s*([\s\S]+)/i);
+  const rawNotes = notesMatch ? notesMatch[1].trim() : String(prompt || '').trim();
+
+  if (lower.includes('bio') || lower.includes('about')) {
+    return `${name} is a ${title} focused on building practical software, competitive robotics systems, and student-led initiatives. ${rawNotes ? `Key highlights: ${rawNotes.replace(/\n+/g, ' ').slice(0, 260)}.` : 'Experienced in collaborative engineering, technical documentation, and leading team operations.'}`;
+  }
+
+  if (lower.includes('bullet') || lower.includes('resume') || lower.includes('achievement') || lower.includes('experience')) {
+    const lines = rawNotes
+      .split(/\r?\n|[.;]+/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+    if (lines.length > 0) {
+      return lines.map(l => `• ${l.charAt(0).toUpperCase()}${l.slice(1)}`).join('\n');
+    }
+    return `• Led technical implementation and documentation for team projects.\n• Collaborated across student leadership and engineering initiatives.`;
+  }
+
+  if (lower.includes('reply') || lower.includes('email') || lower.includes('message')) {
+    return `Hi,\n\nThank you for reaching out! I appreciate your message and would be glad to connect.\n\n${rawNotes ? `Regarding your note: ${rawNotes.slice(0, 200)}\n\n` : ''}Best regards,\n${name}`;
+  }
+
+  return `${rawNotes || `${name} — ${title}`}`;
+}
+
 router.post('/ai/generate', async (req, res) => {
   try {
     const { prompt, systemPrompt, model } = req.body;
@@ -996,39 +1028,65 @@ router.post('/ai/generate', async (req, res) => {
       return res.status(400).json({ error: 'Prompt is required.' });
     }
 
-    const { rows } = await req.app.locals.pool.query('SELECT kyro_api_key FROM site_config LIMIT 1');
-    const apiKey = rows[0]?.kyro_api_key || process.env.KYRO_API_KEY || 'kyro_sk_live_7H64A9P3jEmDr7RRiLOasMF7SjDSLYPB';
-    const baseUrl = 'https://kyro-api-auou.onrender.com/v1';
+    const { rows } = await req.app.locals.pool.query('SELECT name, title, kyro_api_key FROM site_config LIMIT 1');
+    const config = rows[0] || {};
 
-    const aiRes = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: model || 'kyro-coder-pro',
-        messages: [
-          {
-            role: 'system',
-            content: (systemPrompt || 'You are an elite portfolio copywriter, resume strategist, and software developer copilot.') + ' ABSOLUTELY DO NOT output any thinking steps, mental notes, reasoning logs, "Here is a thinking process", or <think> tags. Start your response IMMEDIATELY with the final requested content.'
-          },
-          { role: 'user', content: prompt }
-        ],
-        temperature: 0.7,
-        max_tokens: 1500
-      })
-    });
+    const openAiKey = process.env.OPENAI_API_KEY;
+    const customUrl = process.env.AI_API_URL;
+    const customKey = process.env.AI_API_KEY || config.kyro_api_key || process.env.KYRO_API_KEY;
 
-    if (!aiRes.ok) {
-      const errText = await aiRes.text().catch(() => '');
-      return res.status(aiRes.status).json({ error: `Kyro AI API error (${aiRes.status}): ${errText || aiRes.statusText}` });
+    let baseUrl = '';
+    let apiKey = '';
+    let selectedModel = model || 'gpt-4o-mini';
+
+    if (openAiKey) {
+      baseUrl = 'https://api.openai.com/v1';
+      apiKey = openAiKey.trim();
+      if (!model || String(model).startsWith('kyro')) selectedModel = 'gpt-4o-mini';
+    } else if (customUrl && customKey) {
+      baseUrl = customUrl.replace(/\/$/, '');
+      apiKey = customKey.trim();
     }
 
-    const data = await aiRes.json();
-    const rawText = data?.choices?.[0]?.message?.content || 'No response generated.';
-    const outputText = cleanAIOutput(rawText);
-    res.json({ success: true, text: outputText, model: data.model || model });
+    if (baseUrl && apiKey) {
+      try {
+        const aiRes = await fetch(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: selectedModel,
+            messages: [
+              {
+                role: 'system',
+                content: (systemPrompt || 'You are an elite portfolio copywriter, resume strategist, and software developer copilot.') + ' Start your response IMMEDIATELY with the final requested content.'
+              },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.7,
+            max_tokens: 1500
+          })
+        });
+
+        if (aiRes.ok) {
+          const data = await aiRes.json();
+          const rawText = data?.choices?.[0]?.message?.content || 'No response generated.';
+          return res.json({ success: true, text: cleanAIOutput(rawText), model: data.model || selectedModel });
+        }
+      } catch (externalErr) {
+        console.warn('External AI API unavailable, using local draft fallback:', externalErr.message);
+      }
+    }
+
+    const fallbackText = buildLocalAIDraft(prompt, config);
+    res.json({
+      success: true,
+      text: fallbackText,
+      model: 'local-draft-fallback',
+      fallback: true
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
