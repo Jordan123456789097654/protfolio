@@ -1031,15 +1031,25 @@ router.post('/ai/generate', async (req, res) => {
     const { rows } = await req.app.locals.pool.query('SELECT name, title, kyro_api_key FROM site_config LIMIT 1');
     const config = rows[0] || {};
 
+    const roleflowKey = process.env.ROLEFLOW_API_KEY || (config.kyro_api_key && String(config.kyro_api_key).startsWith('rf_live_') ? config.kyro_api_key : '');
     const openAiKey = process.env.OPENAI_API_KEY;
     const customUrl = process.env.AI_API_URL;
     const customKey = process.env.AI_API_KEY || config.kyro_api_key || process.env.KYRO_API_KEY;
 
     let baseUrl = '';
     let apiKey = '';
-    let selectedModel = model || 'gpt-4o-mini';
+    let selectedModel = model || 'roleflow-flash-2';
+    let isRoleFlow = false;
 
-    if (openAiKey) {
+    if (roleflowKey) {
+      baseUrl = 'https://api.roleflow.site/v1';
+      apiKey = roleflowKey.trim();
+      isRoleFlow = true;
+      const allowedRoleFlow = ['roleflow-apex-1', 'roleflow-omni-1', 'roleflow-genesis-1', 'roleflow-flash-2', 'roleflow-flash-1'];
+      if (!allowedRoleFlow.includes(selectedModel)) {
+        selectedModel = 'roleflow-flash-2';
+      }
+    } else if (openAiKey) {
       baseUrl = 'https://api.openai.com/v1';
       apiKey = openAiKey.trim();
       if (!model || String(model).startsWith('kyro')) selectedModel = 'gpt-4o-mini';
@@ -1050,30 +1060,40 @@ router.post('/ai/generate', async (req, res) => {
 
     if (baseUrl && apiKey) {
       try {
+        const sysText = (systemPrompt || 'You are an elite portfolio copywriter, resume strategist, and software developer copilot.') + ' Start your response IMMEDIATELY with the final requested content.';
+        // RoleFlow ignores system-role messages, so prepend instructions to the user message
+        const payload = isRoleFlow
+          ? {
+              model: selectedModel,
+              messages: [{ role: 'user', content: `${sysText}\n\n${prompt}` }],
+              effort: 'medium'
+            }
+          : {
+              model: selectedModel,
+              messages: [
+                { role: 'system', content: sysText },
+                { role: 'user', content: prompt }
+              ],
+              temperature: 0.7,
+              max_tokens: 1500
+            };
+
         const aiRes = await fetch(`${baseUrl}/chat/completions`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${apiKey}`
           },
-          body: JSON.stringify({
-            model: selectedModel,
-            messages: [
-              {
-                role: 'system',
-                content: (systemPrompt || 'You are an elite portfolio copywriter, resume strategist, and software developer copilot.') + ' Start your response IMMEDIATELY with the final requested content.'
-              },
-              { role: 'user', content: prompt }
-            ],
-            temperature: 0.7,
-            max_tokens: 1500
-          })
+          body: JSON.stringify(payload)
         });
 
         if (aiRes.ok) {
           const data = await aiRes.json();
           const rawText = data?.choices?.[0]?.message?.content || 'No response generated.';
           return res.json({ success: true, text: cleanAIOutput(rawText), model: data.model || selectedModel });
+        } else {
+          const errText = await aiRes.text().catch(() => '');
+          console.warn(`External AI API (${aiRes.status}):`, errText);
         }
       } catch (externalErr) {
         console.warn('External AI API unavailable, using local draft fallback:', externalErr.message);
