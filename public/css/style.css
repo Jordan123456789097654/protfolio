@@ -3935,6 +3935,7 @@ body {
 
 .hollow-bg-text,
 .ambient-glow,
+#cursor-glow,
 .grain-overlay,
 .scanline-beam,
 .hero-bg-blobs,
@@ -4257,12 +4258,35 @@ footer {
    ========================================================================== */
 .onboard-nav {
     position: sticky !important;
-    top: 0;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
     z-index: 40;
     padding: 0 !important;
     background: rgb(var(--canvas) / 0.92) !important;
+    border: none !important;
     border-bottom: 1px solid rgb(var(--line)) !important;
     backdrop-filter: blur(10px);
+}
+
+.onboard-footer nav {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
 }
 
 .onboard-nav-inner {

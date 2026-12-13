@@ -2196,34 +2196,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initCursorHover() {
-        let cursorGlow = document.getElementById('cursor-glow');
-        if (!cursorGlow) {
-            cursorGlow = document.createElement('div');
-            cursorGlow.id = 'cursor-glow';
-            cursorGlow.style.cssText = 'position:fixed;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle, rgba(216,165,62,0.12) 0%, rgba(111,155,209,0.05) 50%, transparent 70%);pointer-events:none;transform:translate(-50%, -50%);z-index:99999;transition:width 0.3s ease, height 0.3s ease, opacity 0.3s ease;opacity:0;will-change:transform, top, left;';
-            document.body.appendChild(cursorGlow);
-        }
-
-        window.addEventListener('mousemove', (e) => {
-            cursorGlow.style.left = e.clientX + 'px';
-            cursorGlow.style.top = e.clientY + 'px';
-            cursorGlow.style.opacity = '1';
-        });
-
-        document.addEventListener('mouseleave', () => {
-            cursorGlow.style.opacity = '0';
-        });
-
-        document.querySelectorAll('a, button, .tilt-card, .rec-card, .cert-card, .nav-pill').forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                cursorGlow.style.width = '380px';
-                cursorGlow.style.height = '380px';
-            });
-            el.addEventListener('mouseleave', () => {
-                cursorGlow.style.width = '280px';
-                cursorGlow.style.height = '280px';
-            });
-        });
+        const existing = document.getElementById('cursor-glow');
+        if (existing) existing.remove();
     }
 
     function initRippleEffect() {
