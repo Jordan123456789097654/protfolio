@@ -332,7 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 '/api/faqs',
                 '/api/sections',
                 '/api/certifications',
-                '/api/certifications',
                 '/api/grades',
                 '/api/projects'
             ];
@@ -1355,6 +1354,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const placeholderEl = document.getElementById('about-photo-placeholder');
         
         if (config.about_photo_url) {
+            photoEl.onerror = () => {
+                photoEl.style.display = 'none';
+                placeholderEl.style.display = 'flex';
+                placeholderEl.textContent = config.name ? config.name.charAt(0).toUpperCase() : '?';
+            };
             photoEl.src = config.about_photo_url;
             photoEl.style.display = 'block';
             placeholderEl.style.display = 'none';
@@ -3349,8 +3353,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const unified = [];
+        const safeArr = (val) => (Array.isArray(val) ? val : []);
 
-        (experience || []).filter(e => e.is_published !== false).forEach(e => {
+        safeArr(experience).filter(e => e.is_published !== false).forEach(e => {
             const year = e.is_current ? new Date().getFullYear() : extractYear(e.end_date, e.start_date);
             const dateLabel = [e.start_date, e.is_current ? 'Present' : e.end_date].filter(Boolean).join(' – ') || String(year);
             unified.push({
@@ -3366,7 +3371,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        (projects || []).filter(p => p.is_published !== false).forEach(p => {
+        safeArr(projects).filter(p => p.is_published !== false).forEach(p => {
             const year = p.is_current ? new Date().getFullYear() : extractYear(p.end_date, p.start_date, p.created_at);
             const dateLabel = [p.start_date, p.is_current ? 'Present' : p.end_date].filter(Boolean).join(' – ') || String(year);
             unified.push({
@@ -3382,7 +3387,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        (achievements || []).filter(a => a.is_published !== false).forEach(a => {
+        safeArr(achievements).filter(a => a.is_published !== false).forEach(a => {
             const year = extractYear(a.date_earned, a.created_at);
             unified.push({
                 year,
@@ -3397,7 +3402,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        (certifications || []).filter(c => c.is_published !== false).forEach(c => {
+        safeArr(certifications).filter(c => c.is_published !== false).forEach(c => {
             const year = extractYear(c.issue_date, c.created_at);
             unified.push({
                 year,

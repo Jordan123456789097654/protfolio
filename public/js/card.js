@@ -48,6 +48,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (config.about_photo_url && avatarImg && avatarFallback) {
+            avatarImg.onerror = () => {
+                avatarImg.classList.add('hidden');
+                avatarFallback.classList.remove('hidden');
+                avatarFallback.textContent = name.trim().charAt(0).toUpperCase() || 'J';
+            };
             avatarImg.src = config.about_photo_url;
             avatarImg.alt = name;
             avatarImg.classList.remove('hidden');

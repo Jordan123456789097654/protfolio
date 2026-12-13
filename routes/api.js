@@ -367,15 +367,15 @@ router.get('/sections', async (req, res) => {
 router.post('/analytics/event', async (req, res) => {
   try {
     const { event_type, details } = req.body;
-    if (event_type) {
+    if (event_type && req.app.locals.pool) {
       await req.app.locals.pool.query(
         'INSERT INTO analytics_events (event_type, details) VALUES ($1, $2)',
         [event_type.trim(), details || '']
-      );
+      ).catch(() => {});
     }
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.json({ success: false });
   }
 });
 
